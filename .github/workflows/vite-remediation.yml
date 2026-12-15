@@ -1,0 +1,27 @@
+name: Vite remediation validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'ui/package.json'
+      - 'ui/vite.config.ts'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/vite-remediation.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm audit --audit-level high
+      - run: pnpm -C ui build
+      - run: pnpm -C ui test
